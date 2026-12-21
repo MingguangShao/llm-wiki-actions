@@ -12,6 +12,7 @@ import urllib.request
 from pathlib import Path
 from urllib.parse import quote
 
+import demo
 from board import render
 
 env = os.environ
@@ -142,13 +143,34 @@ def inputs(task, base):
     return notes
 
 
-def evidence(p, s, task, turn):
+def evidence(p, s, task, turn, base=None):
     start = (turn * 5800) % len(s) if task == "lint" else 0
     excerpt = (
         (s + s[:start])[start : start + 6000]
         if start
         else (s if len(s) <= 6000 else s[:4000] + "\n…\n" + s[-1900:])
     )
+    if task == "ingest" and base and len(s) > 6000:
+        # Use only current lines: removed lines could contain retracted secrets.
+        changes = git(
+            "--literal-pathspecs",
+            "diff",
+            "--no-ext-diff",
+            "--no-textconv",
+            "-U0",
+            base,
+            "HEAD",
+            "--",
+            p,
+        )
+        lines = s.splitlines()
+        chunks = []
+        for pos, size in re.findall(
+            r"^@@ -[0-9,]+ \+(\d+)(?:,(\d+))? @@", changes, re.MULTILINE
+        ):
+            chunks.extend(lines[max(0, int(pos) - 4) : int(pos) + int(size or 1) + 2])
+        if chunks:
+            excerpt = "\n…\n".join(["\n".join(chunks)[:4900], s[:1000]])
     words = re.findall(
         r"[A-Za-z][\w.-]{2,}|[\u4e00-\u9fff]{2,}", Path(p).stem + " " + excerpt
     )
@@ -477,9 +499,9 @@ def main():
                     "ingest": state.get("base", ""),
                 }[task]
                 key = digest(json.dumps([task, period, p, s or head]))[:20]
-                duplicate = s and s.strip() in seen
+                duplicate = s and digest(s.strip()) in seen
                 if s:
-                    seen.add(s.strip())
+                    seen.add(digest(s.strip()))
                 if key in state["done"]:
                     continue
                 if not live:
@@ -490,7 +512,9 @@ def main():
                 elif not s:
                     kind, files = "CHECK", {}
                 else:
-                    kind, files = decide(evidence(p, s, task, state["turn"]))
+                    kind, files = decide(
+                        evidence(p, s, task, state["turn"], state.get("base"))
+                    )
                 url = publish(key, p, kind, files, head, prs)
                 run["items"].append([p, kind, url])
                 state["done"][key] = run_id
@@ -510,7 +534,13 @@ def main():
             save()
         md, html = render(state, proposals() if remote else [], repo, git, run)
         Path("public").mkdir(exist_ok=True)
-        Path("public/index.html").write_text(html)
+        demo.build()
+        Path("public/index.html").write_text(
+            html.replace(
+                "</h1>",
+                '</h1><p><a href="demo.html">查看图书馆示例（模拟数据）</a></p>',
+            )
+        )
         if env.get("GITHUB_STEP_SUMMARY"):
             Path(env["GITHUB_STEP_SUMMARY"]).write_text(md)
         if remote and (

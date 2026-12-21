@@ -184,3 +184,13 @@ class TestWiki(unittest.TestCase):
         )
         self.assertIn("已合并 PR 1", md)
         self.assertNotIn("<tag>", site)
+
+    def test_middle(self):
+        f = Path("raw/long.txt")
+        f.write_text("first\n" * 1500 + "old secret\n" + "end\n" * 1500)
+        base = self.save()
+        f.write_text(f.read_text().replace("old secret", "new rule"))
+        self.save()
+        e = wiki.evidence(str(f), wiki.read(f), "ingest", 0, base)
+        self.assertIn("new rule", e["excerpt"])
+        self.assertNotIn("old secret", e["excerpt"])

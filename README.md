@@ -2,7 +2,7 @@
 
 用 Obsidian 写笔记，用 GitHub Actions 定时整理。Python 标准库 + Git，无需本地常驻 Agent。默认预览，模型调用和自动合并都关闭。
 
-[完整实践与流程图](docs/guide.md) · [参考仓库实时看板](https://mingguangshao.github.io/llm-wiki-actions/) · [参考仓库运行记录](https://github.com/MingguangShao/llm-wiki-actions/actions)
+[完整实践与流程图](docs/guide.md) · [模拟合并示例](https://mingguangshao.github.io/llm-wiki-actions/demo.html) · [参考仓库实时看板](https://mingguangshao.github.io/llm-wiki-actions/) · [参考仓库运行记录](https://github.com/MingguangShao/llm-wiki-actions/actions)
 
 ## 先跑一次
 
