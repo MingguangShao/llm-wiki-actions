@@ -213,3 +213,61 @@ class TestWiki(unittest.TestCase):
             dict(date="2026-04-12", status="ok"),
         )
         self.assertIn("2026-04-12|0|0|0|0|2|1", md)
+
+    def test_risk_policy(self):
+        e = wiki.evidence("raw/借阅.md", "借阅", "ingest", 0)
+        a = dict(
+            action="UPDATE", path="wiki/借阅.md", old="七天", text="七天\n\n补充来源"
+        )
+        create = dict(
+            action="CREATE", path="wiki/办证.md", summary="办证", text="凭证办理"
+        )
+        for action, risk, expected in [
+            (a, "low", "UPDATE"),
+            (dict(a, text="十天"), "low", "MANUAL_UPDATE"),
+            (a, "high", "MANUAL_UPDATE"),
+            (create, "low", "CREATE"),
+            (create, "high", "MANUAL_CREATE"),
+            (dict(create, text="[[wiki/不存在]]"), "low", "MANUAL_CREATE"),
+        ]:
+            with patch.object(
+                wiki, "ask", side_effect=[action, dict(decision="PASS", risk=risk)]
+            ):
+                self.assertEqual(wiki.decide(e)[0], expected)
+        x = dict(action="INDEX", path="wiki/借阅.md")
+        lint = dict(task="lint", source=x["path"])
+        idx = "wiki/README.md"
+        Path(idx).write_text(wiki.patch(lint, x)[idx])
+        self.assertFalse(wiki.patch(lint, x))
+        with self.assertRaises(ValueError):
+            wiki.patch(e, x)
+
+    def test_automatic_create_and_stale_base(self):
+        head = git("rev-parse", "HEAD").strip()
+        files = wiki.patch(
+            dict(task="ingest", source="raw/借阅.md"),
+            dict(action="CREATE", path="wiki/新.md", text="新资料", summary="新"),
+        )
+        with patch.dict(os.environ, WIKI_AUTO_MERGE="1"):
+            for i, (kind, base, expected) in enumerate(
+                [
+                    ("CREATE", head, True),
+                    ("CREATE", "stale", False),
+                    ("MANUAL_CREATE", head, False),
+                ]
+            ):
+                auto_ids = []
+                with patch.object(
+                    wiki,
+                    "api",
+                    side_effect=[
+                        dict(number=1, html_url="url"),
+                        dict(sha=base),
+                        dict(merged=True),
+                    ],
+                ) as api:
+                    wiki.publish(str(i), "raw/借阅.md", kind, files, head, [], auto_ids)
+                    self.assertEqual(bool(auto_ids), expected)
+                    self.assertEqual(
+                        api.call_args_list[0].args[1]["draft"], kind == "MANUAL_CREATE"
+                    )

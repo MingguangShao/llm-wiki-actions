@@ -50,6 +50,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           TASK: ${{ github.event_name == 'push' && 'dashboard' || inputs.task || github.event.schedule }}
           LIVE: ${{ vars.WIKI_LIVE == '1' && !inputs.preview && github.event_name != 'push' && '1' || '0' }}
+          WIKI_AUTO_MERGE: ${{ vars.WIKI_AUTO_MERGE }}
           AUTO_LINK: ${{ vars.AUTO_LINK }}
           LLM_API_URL: ${{ vars.LLM_API_URL }}
           LLM_MODEL: ${{ vars.LLM_MODEL }}

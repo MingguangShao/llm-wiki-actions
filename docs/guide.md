@@ -12,11 +12,12 @@
 
 图里用的是 GitLab 的叫法。换到 GitHub，定时任务写在 Actions 里，合并请求叫 Pull Request（PR）。
 
-每小时，Runner 拉取 main，用 git diff 找出上次成功整理以来 raw/ 里变动的文件，再用 git grep 在 wiki/ 里找相关页面。**没有增量，这一轮就不调用模型。**
+各来源的原始资料按目录汇入 main 分支的 raw/。已经整理好的笔记可以直接写入 wiki/。Obsidian 负责日常编辑和同步，Runner 在远端完成后续整理。
 
-比如我存了一份新的字段说明。原有笔记已经写清楚了，Writer 就返回 SKIP。新旧口径对不上，又没写生效日期，就提一个 Issue。如果明确写了从哪天起改用新口径，Writer 才提出修改，脚本核对原文并生成差异，Reviewer 再对着来源审核。需要修订时最多退回一次。
-
-通过后，脚本在独立分支提交修改，创建草稿 PR。新建页面和修改正文都由我看过再合并。**只有周检补一条指向已有页面的双链，才可以选择自动合并。**
+1. **检测增量**。每小时，Runner 用 git diff 找出上次成功整理以来 raw/ 的变化，再用 git grep 检索 wiki/ 中的相关页面。没有增量，本轮提炼不调用模型。
+2. **提炼与复核**。Writer 提出新增或修改建议。已有内容直接跳过，证据冲突则创建 Issue。脚本生成具体差异，Reviewer 独立对照来源审核，必要时退回修订一次。
+3. **按风险合并**。脚本在独立分支提交修改并创建 MR 或 PR。开启自动合并后，有明确来源的新页面、索引、关联链接和保留原意的补充，通过低风险审核、CI 校验和仓库规则后可自动合并。改写结论或删减内容由人工审核，脚本不删除页面。
+4. **同步回本地**。修改合入 main 后，Obsidian 在下次 Pull 时同步。
 
 ## 2. Obsidian 怎么配
 
@@ -55,11 +56,13 @@ GitHub 的 schedule 按工作流里的 cron 触发，模板用 UTC，错开了�
 | Variables | LLM_MODEL | 服务商提供的模型 ID |
 | Variables | REVIEW_MODEL | 可选，留空时用同一模型另起一次请求复核 |
 | Variables | WIKI_LIVE | 设为 1 开启正式整理，设为 0 回到预览 |
-| Variables | AUTO_LINK | 可选，设为 1 才尝试自动合并低风险双链 |
+| Variables | WIKI_AUTO_MERGE | 设为 1 开启上述低风险自动合并，设为 0 全部走草稿 PR |
 
 **第三步，给 Runner 开通提 PR 的权限。** 在 Settings → General → Features 开启 Issues。再到 Settings → Actions → General → Workflow permissions，勾选 Allow GitHub Actions to create and approve pull requests 并保存。组织策略可能限制这个选项。
 
 这里容易把两个凭证弄混。LLM_API_KEY 用来调用模型。提交分支、创建 PR 和 Issue 用的是 GitHub 给这次任务临时签发的 GITHUB_TOKEN，工作流已经声明了所需权限，**不用另外创建个人 Token**。Reviewer 做内容复核，仓库要求的人工审批仍然有效。
+
+旧配置 AUTO_LINK=1 仅合并双链，新开关优先。模板先跑测试，再在同一工作流里校验实际提交的文件、内容和差异。合并时锁定 PR 提交并复查 main，要求允许 squash 合并。若 main 已更新或仓库保护规则阻止合并，PR 保留待处理。内置令牌创建的 PR 未必会触发独立 CI。
 
 **第四步，验证结果。** 确认模型服务可以处理这些资料，再把 WIKI_LIVE 设为 1。重新运行 ingest，这次取消 preview。首次正式运行会处理已有 raw/，建议先只放一份测试资料。打开 Pull requests 看修改，打开 Issues 看冲突，跳过的文件可以在 Summary 里查到。
 
