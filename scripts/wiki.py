@@ -349,7 +349,7 @@ def proposals():
     ]
 
 
-def publish(key, p, kind, files, head, prs):
+def publish(key, p, kind, files, head, prs, auto_ids=None):
     if kind == "SKIP":
         return ""
     title = f"Wiki · {kind} · {key}"
@@ -411,6 +411,8 @@ def publish(key, p, kind, files, head, prs):
             )
             if not result.get("merged"):
                 print("Merge pending")
+            elif auto_ids is not None:
+                auto_ids.append(pr["number"])
         except urllib.error.HTTPError as err:
             if err.code not in (403, 405, 409, 422):
                 raise
@@ -515,7 +517,9 @@ def main():
                     kind, files = decide(
                         evidence(p, s, task, state["turn"], state.get("base"))
                     )
-                url = publish(key, p, kind, files, head, prs)
+                url = publish(
+                    key, p, kind, files, head, prs, state.setdefault("auto_ids", [])
+                )
                 run["items"].append([p, kind, url])
                 state["done"][key] = run_id
                 save()

@@ -11,6 +11,13 @@ def render(state, prs, repo, git, run):
     zone = dt.timezone(dt.timedelta(hours=8))
     tables = []
     rows = []
+    automatic = set(state.get("auto_ids", []))
+    daily = {}
+
+    def day(key):
+        return daily.setdefault(key[:10], [0] * 6)
+
+    day(run["date"])
     for pr in prs:
         date = pr["merged_at"]
         when = (
@@ -27,6 +34,11 @@ def render(state, prs, repo, git, run):
             if pr["draft"]
             else "待合并"
         )
+        if date:
+            day(when)[4] += 1
+            if pr["number"] in automatic:
+                day(when)[5] += 1
+                status = "自动合并"
         rows.append(
             [("#" + str(pr["number"]), pr["html_url"]), pr["title"], status, when]
         )
@@ -64,6 +76,27 @@ def render(state, prs, repo, git, run):
                 ]
             )
     tables.append(("新增资料与笔记", ["提交时间", "文件", "提交"], added[:100]))
+    for date, (path, _), _ in added:
+        day(date)[int(path.startswith("wiki/"))] += 1
+    for r in state["runs"]:
+        day(r["date"])[2] += 1
+        day(r["date"])[3] += r["calls"]
+    tables.insert(
+        0,
+        (
+            "每日整理与合并",
+            [
+                "北京时间",
+                "新增 raw",
+                "新增 wiki",
+                "正式任务",
+                "模型请求",
+                "已合并",
+                "其中自动合并",
+            ],
+            [[d, *map(str, daily[d])] for d in sorted(daily, reverse=True)[:90]],
+        ),
+    )
     history = list(reversed(state["runs"]))
     if run["status"] == "preview" and run["task"] != "dashboard":
         history = [run] + history
@@ -103,11 +136,12 @@ def render(state, prs, repo, git, run):
         "新增 wiki": sum(r[1][0].startswith("wiki/") for r in added),
         "待处理 PR": sum(p["state"] == "open" for p in prs),
         "已合并 PR": merged,
+        "其中自动合并": sum(v[5] for v in daily.values()),
     }
     title = "LLM Wiki · 维护看板"
     subtitle = (
         run["date"]
-        + " · 上海时间 · 新增按 main 文件创建次数统计，合并按 GitHub 实际记录统计。"
+        + " · 北京时间 · 按 main 文件新增和 PR 实际合并时间统计。自动合并仅计脚本确认成功的 PR。"
     )
     md = ["# " + title, subtitle, " · ".join(f"**{k} {v}**" for k, v in cards.items())]
     html = [

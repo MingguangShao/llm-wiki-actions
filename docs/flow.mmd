@@ -1,0 +1,12 @@
+flowchart TD
+    A[GitLab Schedule] --> B[Git Diff + Git Grep]
+    B --> C[AI Writer]
+    C -->|SKIP| D[记录处理进度]
+    C -->|CONFLICT| E[GitLab Issue]
+    C -->|CREATE / UPDATE| F[校验知识修改]
+    F --> G[AI Reviewer]
+    G -->|通过| H[独立分支和 MR]
+    G -->|修订| C
+    G -->|无法确认| E
+    H --> I[合并 main]
+    I --> J[Obsidian 自动同步]

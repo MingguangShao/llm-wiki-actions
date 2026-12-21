@@ -155,7 +155,9 @@ class TestWiki(unittest.TestCase):
                 ],
             ) as api,
         ):
-            wiki.publish("abc", e["source"], "LINK", files, head, [])
+            auto_ids = []
+            wiki.publish("abc", e["source"], "LINK", files, head, [], auto_ids)
+            self.assertEqual(auto_ids, [1])
             self.assertEqual(
                 api.call_args.args[1]["sha"],
                 git("rev-parse", "origin/codex/wiki-abc").strip(),
@@ -194,3 +196,20 @@ class TestWiki(unittest.TestCase):
         e = wiki.evidence(str(f), wiki.read(f), "ingest", 0, base)
         self.assertIn("new rule", e["excerpt"])
         self.assertNotIn("old secret", e["excerpt"])
+
+    def test_daily(self):
+        pr = dict(
+            number=1,
+            html_url="",
+            title="x",
+            state="closed",
+            merged_at="2026-04-11T16:01:00Z",
+        )
+        md, _ = wiki.render(
+            {"runs": [], "auto_ids": [1, 3]},
+            [pr, dict(pr, number=2), dict(pr, number=3, merged_at=None)],
+            wiki.repo,
+            lambda *args: "",
+            dict(date="2026-04-12", status="ok"),
+        )
+        self.assertIn("2026-04-12|0|0|0|0|2|1", md)

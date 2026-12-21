@@ -40,8 +40,20 @@ def build():
             ("10:17", "ingest", [], 0),
         ]
     ]
-    log = "@@00000000 1775931000\0raw/春季公告.md\0raw/续借说明.md\0raw/公告副本.md\0wiki/借阅.md\0wiki/续借.md\0"
-    _, html = render({"runs": runs}, prs, "demo", lambda *args: log, runs[-1])
+    prs.append(
+        dict(
+            html_url="",
+            number=3,
+            title="Wiki · CREATE · 办证指南",
+            state="closed",
+            draft=False,
+            merged_at="2026-04-11T04:00:00Z",
+        )
+    )
+    log = "@@00000000 1775931000\0raw/春季公告.md\0raw/续借说明.md\0raw/公告副本.md\0wiki/借阅.md\0wiki/续借.md\0@@00000001 1775880000\0wiki/办证指南.md\0"
+    _, html = render(
+        {"runs": runs, "auto_ids": [1]}, prs, "demo", lambda *args: log, runs[-1]
+    )
     html = re.sub(r'</?a(?: href="[^"]*")?>', "", html).replace(
         "LLM Wiki · 维护看板", "模拟数据 · 图书馆知识库"
     )
