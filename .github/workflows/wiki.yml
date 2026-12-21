@@ -1,0 +1,76 @@
+name: Wiki
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '17 * * * *'
+    - cron: '31 19 * * 6'
+    - cron: '41 20 28-31 * *'
+  workflow_dispatch:
+    inputs:
+      task:
+        type: choice
+        options: [ingest, lint, freshness, dashboard]
+        default: ingest
+        required: true
+      preview:
+        type: boolean
+        default: true
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s scripts
+  maintain:
+    needs: tests
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    concurrency:
+      group: wiki-maintain
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    outputs:
+      pages: ${{ steps.site.outcome }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          ref: main
+      - run: python3 scripts/wiki.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          TASK: ${{ github.event_name == 'push' && 'dashboard' || inputs.task || github.event.schedule }}
+          LIVE: ${{ vars.WIKI_LIVE == '1' && !inputs.preview && github.event_name != 'push' && '1' || '0' }}
+          AUTO_LINK: ${{ vars.AUTO_LINK }}
+          LLM_API_URL: ${{ vars.LLM_API_URL }}
+          LLM_MODEL: ${{ vars.LLM_MODEL }}
+          REVIEW_MODEL: ${{ vars.REVIEW_MODEL }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
+        id: site
+        if: always() && vars.WIKI_PAGES == '1' && hashFiles('public/index.html') != ''
+        with:
+          path: public
+  pages:
+    needs: maintain
+    if: always() && needs.maintain.outputs.pages == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    concurrency: wiki-pages
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4

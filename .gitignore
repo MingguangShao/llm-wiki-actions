@@ -1,0 +1,8 @@
+.obsidian/
+.trash/
+.env*
+.DS_Store
+__pycache__/
+.venv/
+public/
+.ruff_cache/

@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1280" viewBox="0 0 1000 1280">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#527281"/></marker></defs>
+<rect width="1000" height="1280" rx="22" fill="#f5f8fa"/>
+<g font-family="PingFang SC, Heiti SC, sans-serif" text-anchor="middle">
+<text x="500" y="58" font-size="37" fill="#103247" font-weight="700">一条笔记，从写下到合并</text>
+<text x="500" y="96" font-size="18" fill="#39716c" font-weight="500">LLM WIKI    /    OBSIDIAN   +   GIT   +   ACTIONS</text>
+<rect x="30.0" y="132" width="280" height="90" rx="14" fill="#fff" stroke="#ccdae1"/>
+<text x="170" y="168" font-size="24" fill="#143c52" font-weight="650">Obsidian</text>
+<text x="170" y="200" font-size="19" fill="#143c52" font-weight="500">启动拉取 · 推送前拉取</text>
+<rect x="360.0" y="132" width="280" height="90" rx="14" fill="#123d54" stroke="#ccdae1"/>
+<text x="500" y="168" font-size="24" fill="#fff" font-weight="650">main</text>
+<text x="500" y="200" font-size="19" fill="#fff" font-weight="500">raw/ 资料  ·  wiki/ 笔记</text>
+<rect x="690.0" y="132" width="280" height="90" rx="14" fill="#fff" stroke="#ccdae1"/>
+<text x="830" y="168" font-size="24" fill="#143c52" font-weight="650">Agent / Bot</text>
+<text x="830" y="200" font-size="19" fill="#143c52" font-weight="500">拉取已合并的 wiki/</text>
+<path d="M313 177H356" stroke="#527281" fill="none" stroke-width="3" marker-end="url(#a)" marker-start="url(#a)"/>
+<path d="M640 177H686" stroke="#527281" fill="none" stroke-width="3" marker-end="url(#a)"/>
+<path d="M500 222V260" stroke="#527281" fill="none" stroke-width="3" marker-end="url(#a)"/>
+<rect x="50.0" y="262" width="900" height="90" rx="14" fill="#e3effd" stroke="#ccdae1"/>
+<text x="500" y="298" font-size="24" fill="#143c52" font-weight="650">定时任务唤起 Runner  ·  检出 main</text>
+<text x="500" y="330" font-size="19" fill="#143c52" font-weight="500">每小时看 raw/ 差异     /     每周查重复和关联     /     每月查时效</text>
+<path d="M500 352V402" stroke="#527281" fill="none" stroke-width="3" marker-end="url(#a)"/>
+<rect x="310.0" y="404" width="380" height="90" rx="14" fill="#fff" stroke="#ccdae1"/>
+<text x="500" y="440" font-size="24" fill="#143c52" font-weight="650">筛选候选文件</text>
+<text x="500" y="472" font-size="19" fill="#143c52" font-weight="500">git diff  ·  git ls-files</text>
+<path d="M310 449H289" stroke="#527281" fill="none" stroke-width="3" marker-end="url(#a)"/>
+<rect x="25.0" y="404" width="260" height="90" rx="14" fill="#dbf4eb" stroke="#ccdae1"/>
+<text x="155" y="440" font-size="24" fill="#143c52" font-weight="650">没有候选</text>
+<text x="155" y="472" font-size="19" fill="#143c52" font-weight="500">0 次模型请求</text>
+<path d="M690 449H712" stroke="#527281" fill="none" stroke-width="3" marker-end="url(#a)"/>
+<rect x="715.0" y="404" width="260" height="90" rx="14" fill="#fff0d4" stroke="#ccdae1"/>
+<text x="845" y="440" font-size="24" fill="#143c52" font-weight="650">无法安全读取</text>
+<text x="845" y="472" font-size="19" fill="#143c52" font-weight="500">标记人工检查</text>
+<path d="M500 494V544" stroke="#527281" fill="none" stroke-width="3" marker-end="url(#a)"/>
+<rect x="310.0" y="546" width="380" height="90" rx="14" fill="#e3effd" stroke="#ccdae1"/>
+<text x="500" y="582" font-size="24" fill="#143c52" font-weight="650">git grep → Writer</text>
+<text x="500" y="614" font-size="19" fill="#143c52" font-weight="500">相关片段 + 来源 → JSON</text>
+<path d="M310 591H289" stroke="#527281" fill="none" stroke-width="3" marker-end="url(#a)"/>
+<rect x="25.0" y="546" width="260" height="90" rx="14" fill="#dbf4eb" stroke="#ccdae1"/>
+<text x="155" y="582" font-size="24" fill="#143c52" font-weight="650">SKIP</text>
+<text x="155" y="614" font-size="19" fill="#143c52" font-weight="500">已有相同信息</text>
+<path d="M690 591H712" stroke="#527281" fill="none" stroke-width="3" marker-end="url(#a)"/>
+<rect x="715.0" y="546" width="260" height="90" rx="14" fill="#fff0d4" stroke="#ccdae1"/>
+<text x="845" y="582" font-size="24" fill="#143c52" font-weight="650">CONFLICT</text>
+<text x="845" y="614" font-size="19" fill="#143c52" font-weight="500">保留原文 · 提 Issue</text>
+<path d="M500 636V686" stroke="#527281" fill="none" stroke-width="3" marker-end="url(#a)"/>
+<rect x="190.0" y="688" width="620" height="90" rx="14" fill="#e3effd" stroke="#ccdae1"/>
+<text x="500" y="724" font-size="24" fill="#143c52" font-weight="650">脚本生成 diff → Reviewer 独立复核</text>
+<text x="500" y="756" font-size="19" fill="#143c52" font-weight="500">检查原文、来源、日期与适用范围 · 可退回修改一次</text>
+<path d="M810 733H934V640" stroke="#527281" fill="none" stroke-width="3" marker-end="url(#a)"/>
+<text x="876" y="717" font-size="18" fill="#15364b" font-weight="500">拒绝</text>
+<path d="M500 778V826" stroke="#527281" fill="none" stroke-width="3" marker-end="url(#a)"/>
+<rect x="190.0" y="828" width="620" height="90" rx="14" fill="#fff" stroke="#ccdae1"/>
+<text x="500" y="864" font-size="24" fill="#143c52" font-weight="650">通过 → 机器人分支 → PR / MR</text>
+<text x="500" y="896" font-size="19" fill="#143c52" font-weight="500">脚本提交变更，模型没有 Git 写入权限</text>
+<path d="M420 918V943H260V969" stroke="#527281" fill="none" stroke-width="3" marker-end="url(#a)"/>
+<path d="M580 918V943H740V969" stroke="#527281" fill="none" stroke-width="3" marker-end="url(#a)"/>
+<rect x="40.0" y="971" width="440" height="90" rx="14" fill="#fff0d4" stroke="#ccdae1"/>
+<text x="260" y="1007" font-size="24" fill="#143c52" font-weight="650">新建或修改正文</text>
+<text x="260" y="1039" font-size="19" fill="#143c52" font-weight="500">草稿 → 人工检查 → 合并</text>
+<rect x="520.0" y="971" width="440" height="90" rx="14" fill="#dbf4eb" stroke="#ccdae1"/>
+<text x="740" y="1007" font-size="24" fill="#143c52" font-weight="650">只追加一条已有页面链接</text>
+<text x="740" y="1039" font-size="19" fill="#143c52" font-weight="500">显式开启 + 规则允许 → 可自动合并</text>
+<path d="M260 1061V1086H500V1112" stroke="#527281" fill="none" stroke-width="3" marker-end="url(#a)"/>
+<path d="M740 1061V1086H500" stroke="#527281" fill="none" stroke-width="3"/>
+<rect x="50.0" y="1114" width="900" height="90" rx="14" fill="#dbf4eb" stroke="#ccdae1"/>
+<text x="500" y="1150" font-size="24" fill="#143c52" font-weight="650">合并回 main → 下次 pull 回到 Obsidian</text>
+<text x="500" y="1182" font-size="19" fill="#143c52" font-weight="500">直接写进 wiki/ 的笔记也会进入新增统计，不触发小时提炼</text>
+<text x="500" y="1250" font-size="21" fill="#15364b" font-weight="500">各分支结果写入独立进度分支   ·   Pages 展示新增、任务、问题和实际合并</text>
+</g></svg>
