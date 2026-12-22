@@ -1,6 +1,6 @@
 # LLM Wiki · 维护看板
 
-2026-12-22 10:10 · 北京时间 · 按 main 文件新增和 PR 实际合并时间统计。自动合并仅计脚本确认成功的 PR。
+2026-12-22 16:56 · 北京时间 · 按 main 文件新增和 PR 实际合并时间统计。自动合并仅计脚本确认成功的 PR。
 
 **新增 raw 0** · **新增 wiki 0** · **待处理 PR 0** · **已合并 PR 0** · **其中自动合并 0**
 
@@ -22,7 +22,7 @@
 
 时间|任务|状态|候选|模型请求
 ---|---|---|---|---
-[2026-12-22 10:10](https://github.com/MingguangShao/llm-wiki-actions/actions/runs/50951304728)|ingest|preview|0|0
+[2026-12-22 16:56](https://github.com/MingguangShao/llm-wiki-actions/actions/runs/51016005438)|ingest|preview|0|0
 
 ## 处理明细
 
